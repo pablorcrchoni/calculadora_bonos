@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calculadora Universal de Arbitraje de Bonos</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Calculadora Universal de Arbitraje de Bonos - Compará rendimientos entre bonos fijos e indexados">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Calculadora Bonos">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='96' y='120' font-size='80' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='central'>💰</text></svg>">
+    
     <style>
         * {
             margin: 0;
@@ -714,6 +724,33 @@
                 }
             }
         });
+
+        // Registrar Service Worker para PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(function(registration) {
+                        console.log('[PWA] Service Worker registrado exitosamente:', registration);
+                        
+                        // Escuchar actualizaciones disponibles
+                        registration.addEventListener('updatefound', function() {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', function() {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    console.log('[PWA] Nueva versión disponible');
+                                    // Mostrar notificación de actualización
+                                    mostrarExito('Actualización disponible. Recarga la página.');
+                                }
+                            });
+                        });
+                    })
+                    .catch(function(error) {
+                        console.error('[PWA] Error registrando Service Worker:', error);
+                    });
+            });
+        } else {
+            console.warn('[PWA] Service Worker no soportado en este navegador');
+        }
     </script>
 </body>
 </html>
